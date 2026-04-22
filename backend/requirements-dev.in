@@ -1,0 +1,67 @@
+# =============================================================================
+# requirements-dev.in — DEV and TEST dependencies only
+# Includes production deps via -r requirements.in, then adds dev tooling
+# Compile with:
+#   pip-compile --generate-hashes --output-file=requirements-dev.txt requirements-dev.in
+# Install with: pip-sync requirements-dev.txt
+# =============================================================================
+
+# Include all production dependencies
+-r requirements.in
+
+# -----------------------------------------------------------------------------
+# Testing — pytest + Django integration + factories (DevSecOps §5.2)
+# -----------------------------------------------------------------------------
+pytest>=8.3,<9.0
+pytest-django>=4.9,<5.0             # Django test runner for pytest
+pytest-cov>=5.0,<7.0                # Coverage reports — Gate Q1: 80%+
+factory-boy>=3.3,<4.0               # Model factories — no manual fixtures
+pytest-xdist>=3.6,<4.0              # Parallel test execution
+pytest-mock>=3.14,<4.0              # Mock fixture helper
+pytest-benchmark>=4.0,<6.0          # Performance regression testing
+
+# -----------------------------------------------------------------------------
+# API contract testing — Schemathesis (Gate Q3)
+# -----------------------------------------------------------------------------
+schemathesis>=3.36,<5.0             # Auto-fuzz every endpoint from OpenAPI schema
+
+# -----------------------------------------------------------------------------
+# Profiling — N+1 query detection (Gate Q5)
+# -----------------------------------------------------------------------------
+django-silk>=5.2,<6.0               # Request profiler, query counter
+
+# -----------------------------------------------------------------------------
+# Security scanning — SAST (DevSecOps Layer 2, Gate G2)
+# -----------------------------------------------------------------------------
+bandit>=1.7,<2.0                    # Python SAST — SQLi, hardcoded secrets
+# semgrep — does NOT run on Windows (OCaml/Unix syscalls).
+# Runs in CI only via returntocorp/semgrep-action in GitHub Actions.
+# Do not re-enable here. See: https://github.com/semgrep/semgrep/issues/1330
+
+# -----------------------------------------------------------------------------
+# Dependency vulnerability scanning (DevSecOps Layer 3, Gate G3)
+# -----------------------------------------------------------------------------
+pip-audit>=2.7,<3.0                 # CVE scan against OSV + PyPI Advisory DB
+
+# -----------------------------------------------------------------------------
+# Secret scanning — pre-commit hook + CI (DevSecOps Layer 1, Gate G1)
+# -----------------------------------------------------------------------------
+detect-secrets>=1.5,<2.0            # Baseline-driven secret detection
+
+# -----------------------------------------------------------------------------
+# Linting & formatting
+# -----------------------------------------------------------------------------
+ruff>=0.7,<1.0                      # Fast Python linter + formatter
+mypy>=1.13,<2.0                     # Static type checking
+django-stubs>=5.1,<6.0              # Type stubs for Django
+djangorestframework-stubs>=3.15,<4.0  # Type stubs for DRF
+
+# -----------------------------------------------------------------------------
+# Pre-commit framework
+# -----------------------------------------------------------------------------
+pre-commit>=4.0,<5.0                # Git hook runner — orchestrates all checks
+
+# -----------------------------------------------------------------------------
+# Documentation / schema
+# -----------------------------------------------------------------------------
+pip-tools>=7.4,<8.0                 # Reserved so pip-sync doesn't uninstall it

@@ -1,0 +1,112 @@
+# =============================================================================
+# pyproject.toml — Python project + tool configuration
+# Lives in: backend/pyproject.toml
+# =============================================================================
+
+[tool.pip-tools]
+generate-hashes = true
+allow-unsafe = true
+strip-extras = false
+
+# -----------------------------------------------------------------------------
+# Ruff — linter + formatter (DevSecOps Layer 2)
+# -----------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [
+    "migrations",
+    ".venv",
+    "staticfiles",
+]
+
+[tool.ruff.lint]
+# E: pycodestyle errors
+# F: pyflakes
+# I: isort (import sorting)
+# B: flake8-bugbear (common bug patterns)
+# S: flake8-bandit (security — complements Bandit)
+# N: pep8-naming
+# UP: pyupgrade (modern Python syntax)
+# DJ: flake8-django (Django-specific issues)
+select = ["E", "F", "I", "B", "S", "N", "UP", "DJ"]
+ignore = [
+    "E501",   # line-too-long — handled by formatter
+    "S101",   # use of assert — fine in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]      # allow asserts + hardcoded pwds in tests
+"**/test_*.py" = ["S101", "S105", "S106"]
+"**/conftest.py" = ["S101"]
+"**/settings/*.py" = ["S105"]                  # settings may reference secret names
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# -----------------------------------------------------------------------------
+# mypy — static type checking
+# -----------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = false               # start lenient, tighten over time
+ignore_missing_imports = true
+exclude = [
+    "migrations",
+    ".venv",
+    "staticfiles",
+]
+plugins = [
+    "mypy_django_plugin.main",
+    "mypy_drf_plugin.main",
+]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.dev"
+
+# -----------------------------------------------------------------------------
+# pytest — test runner configuration
+# -----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.dev"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--tb=short",
+    "--reuse-db",
+]
+markers = [
+    "slow: marks tests as slow",
+    "integration: marks tests as integration tests",
+    "e2e: marks tests as end-to-end tests",
+]
+
+# -----------------------------------------------------------------------------
+# Coverage configuration (DevSecOps Gate Q1)
+# -----------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/test_*.py",
+    "manage.py",
+    "config/wsgi.py",
+    "config/asgi.py",
+    ".venv/*",
+]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+skip_covered = false
+fail_under = 80             # Gate Q1 threshold
+
+# -----------------------------------------------------------------------------
+# Bandit — Python SAST (DevSecOps Gate G2)
+# -----------------------------------------------------------------------------
+[tool.bandit]
+exclude_dirs = ["tests", "migrations", ".venv"]
+skips = ["B101"]             # assert_used — fine in tests

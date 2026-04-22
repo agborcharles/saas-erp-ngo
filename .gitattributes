@@ -1,0 +1,71 @@
+# =============================================================================
+# .gitattributes — line ending normalization + merge rules
+# Prevents CRLF/LF chaos between Windows dev and Linux CI
+# =============================================================================
+
+# Default: normalize text files to LF in repo, let Git convert to CRLF on Windows checkout
+* text=auto eol=lf
+
+# -----------------------------------------------------------------------------
+# Source code — always LF
+# -----------------------------------------------------------------------------
+*.py    text eol=lf
+*.pyi   text eol=lf
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.json  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.toml  text eol=lf
+*.md    text eol=lf
+*.sh    text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+*.scss  text eol=lf
+
+# -----------------------------------------------------------------------------
+# Windows-specific — must stay CRLF
+# -----------------------------------------------------------------------------
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# -----------------------------------------------------------------------------
+# Binary files — never touch
+# -----------------------------------------------------------------------------
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.tar   binary
+*.ttf   binary
+*.woff  binary
+*.woff2 binary
+*.eot   binary
+*.otf   binary
+
+# -----------------------------------------------------------------------------
+# Lock files — treat as text but do not diff (too noisy)
+# -----------------------------------------------------------------------------
+package-lock.json   text -diff
+pnpm-lock.yaml      text -diff
+yarn.lock           text -diff
+poetry.lock         text -diff
+Pipfile.lock        text -diff
+requirements.txt    text
+
+# -----------------------------------------------------------------------------
+# GitHub linguist — exclude generated/vendor code from language stats
+# -----------------------------------------------------------------------------
+frontend/public/*       linguist-vendored
+mobile/assets/*         linguist-vendored
+docs/*                  linguist-documentation
+*.min.js                linguist-generated
+*.min.css               linguist-generated

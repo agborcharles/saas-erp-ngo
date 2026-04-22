@@ -1,0 +1,184 @@
+# =============================================================================
+# .pre-commit-config.yaml — local hooks orchestrated by the pre-commit framework
+#
+# Install the hooks into this repo's .git/hooks/ with:
+#   pre-commit install
+#
+# Run all hooks against the full repo (without committing):
+#   pre-commit run --all-files
+#
+# Update all hook versions to their latest:
+#   pre-commit autoupdate
+#
+# Implements DevSecOps Layer 1 (secrets), Layer 2 (SAST), plus file hygiene.
+# =============================================================================
+
+# Only hooks at or above this pre-commit framework version are supported
+minimum_pre_commit_version: "4.0.0"
+
+# Fail fast — stop on first failure. Set to false if you prefer to see all issues at once.
+fail_fast: false
+
+# Default Python version for hooks that need one
+default_language_version:
+  python: python3.12
+
+# Files and folders to exclude globally from ALL hooks.
+# These are either generated, third-party, or lock files we don't author.
+exclude: |
+  (?x)^(
+      \.venv/.*|
+      backend/\.venv/.*|
+      node_modules/.*|
+      frontend/node_modules/.*|
+      mobile/node_modules/.*|
+      .*/\.next/.*|
+      .*/\.expo/.*|
+      .*/__pycache__/.*|
+      .*\.min\.(js|css)|
+      .*package-lock\.json|
+      .*yarn\.lock|
+      .*pnpm-lock\.yaml|
+      .*poetry\.lock|
+      backend/requirements.*\.txt|
+      \.secrets\.baseline
+  )$
+
+repos:
+
+  # ---------------------------------------------------------------------------
+  # LAYER 1 — Secret scanning
+  # ---------------------------------------------------------------------------
+
+  # detect-secrets — entropy-based scanner. Checks staged files against baseline.
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args:
+          - --baseline
+          - .secrets.baseline
+        exclude: |
+          (?x)^(
+              .*package-lock\.json|
+              .*pnpm-lock\.yaml|
+              .*yarn\.lock|
+              backend/requirements.*\.txt|
+              \.secrets\.baseline
+          )$
+
+  # ---------------------------------------------------------------------------
+  # LAYER 2 — Python SAST + lint + format
+  # ---------------------------------------------------------------------------
+
+  # Ruff — fast Python linter and formatter
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.7.4
+    hooks:
+      # Run linter with auto-fix where safe
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+        types_or: [python, pyi]
+      # Run formatter (separate hook because it runs a different command)
+      - id: ruff-format
+        types_or: [python, pyi]
+
+  # Bandit — Python security SAST
+  - repo: https://github.com/PyCQA/bandit
+    rev: "1.8.0"
+    hooks:
+      - id: bandit
+        args: ["-c", "backend/pyproject.toml"]
+        additional_dependencies: ["bandit[toml]"]
+        # Only run against the backend Python code
+        files: ^backend/.*\.py$
+
+  # ---------------------------------------------------------------------------
+  # LAYER 2 — JavaScript / TypeScript lint
+  # ---------------------------------------------------------------------------
+
+  # We run ESLint via its local install in frontend/, not a mirror.
+  # This ensures it uses the exact version and config from package.json.
+  - repo: local
+    hooks:
+      - id: eslint-frontend
+        name: eslint (frontend)
+        entry: bash -c 'cd frontend && npx --no-install eslint --fix'
+        language: system
+        files: ^frontend/.*\.(js|jsx|ts|tsx|mjs)$
+        pass_filenames: false
+        require_serial: true
+
+  # ---------------------------------------------------------------------------
+  # File hygiene — catches the small things early
+  # ---------------------------------------------------------------------------
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      # Forbid committing anything to the main branch directly (we want PRs)
+      # Commented out for solo dev — uncomment once you want strict branch protection.
+      # - id: no-commit-to-branch
+      #   args: [--branch, main]
+
+      # Remove trailing whitespace on any line (rarely meaningful; often a diff annoyance)
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+      # Ensure file ends with exactly one newline
+      - id: end-of-file-fixer
+
+      # Check YAML files are valid YAML
+      - id: check-yaml
+        args: [--unsafe]    # allow custom tags used by some frameworks
+
+      # Check JSON files are valid JSON
+      - id: check-json
+        exclude: ^\.vscode/.*\.json$   # VS Code allows // comments in JSON
+
+      # Check TOML files are valid TOML
+      - id: check-toml
+
+      # Prevent adding files larger than 500KB (accidental binary drops)
+      - id: check-added-large-files
+        args: [--maxkb=500]
+
+      # Detect merge conflict markers (<<<<<<< =======)
+      - id: check-merge-conflict
+
+      # Prevent committing files with Windows-style CRLF line endings
+      # (Our .gitattributes handles this too, but belt-and-suspenders)
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+      # Sort requirements.txt if we had one checked in without pip-tools
+      # Skipped because we use pip-tools which produces canonical ordering
+
+      # Prevent committing AWS credentials file
+      - id: detect-aws-credentials
+        args: [--allow-missing-credentials]
+
+      # Block commits from adding a very specific set of forbidden patterns
+      - id: detect-private-key
+
+  # ---------------------------------------------------------------------------
+  # Markdown lint (optional — catches broken links, bad formatting)
+  # ---------------------------------------------------------------------------
+
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.42.0
+    hooks:
+      - id: markdownlint
+        args: ["--config", ".markdownlint.json", "--ignore", "node_modules"]
+        files: \.md$
+        # Do not block commits on markdown issues — just warn
+        stages: [manual]
+
+  # ---------------------------------------------------------------------------
+  # Gitleaks — a second independent secret scanner for defense-in-depth
+  # ---------------------------------------------------------------------------
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks

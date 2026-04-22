@@ -1,0 +1,63 @@
+# =============================================================================
+# requirements.in — DIRECT dependencies only
+# Compile with: pip-compile --generate-hashes --output-file=requirements.txt requirements.in
+# Install with: pip-sync requirements.txt
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Core framework — Django 5 LTS line
+# -----------------------------------------------------------------------------
+Django>=5.1,<5.2                    # Pin to 5.1.x; 5.2 is next major
+djangorestframework>=3.15,<4.0      # DRF for REST API
+django-cors-headers>=4.4,<5.0       # Whitelists Next.js frontend origin
+
+# -----------------------------------------------------------------------------
+# Authentication — Google OAuth + JWT (Phase 1)
+# -----------------------------------------------------------------------------
+django-allauth[socialaccount]>=65.0,<66.0   # Google OAuth flow
+djangorestframework-simplejwt>=5.3,<6.0     # JWT access + refresh tokens
+
+# -----------------------------------------------------------------------------
+# Database — PostgreSQL driver
+# -----------------------------------------------------------------------------
+psycopg[binary]>=3.2,<4.0           # psycopg3 (not psycopg2) — modern, async-ready
+
+# -----------------------------------------------------------------------------
+# Configuration — secrets via .env, never in code
+# -----------------------------------------------------------------------------
+python-decouple>=3.8,<4.0           # Reads .env into Django settings
+
+# -----------------------------------------------------------------------------
+# Background tasks — Celery + Memurai (Redis) broker
+# -----------------------------------------------------------------------------
+celery>=5.4,<6.0                    # Task queue
+django-celery-beat>=2.7,<3.0        # Scheduled tasks stored in DB
+django-celery-results>=2.5,<3.0     # Task result backend
+redis>=5.1,<6.0                     # Redis client (Memurai is wire-compatible)
+
+# -----------------------------------------------------------------------------
+# API schema + documentation (Phase 1+)
+# -----------------------------------------------------------------------------
+drf-spectacular>=0.27,<1.0          # Auto-generates OpenAPI 3.0 schema
+
+# -----------------------------------------------------------------------------
+# Rate limiting — auth endpoints, API throttling
+# -----------------------------------------------------------------------------
+django-ratelimit>=4.1,<5.0          # Per-user, per-IP throttling
+
+# -----------------------------------------------------------------------------
+# Server / ASGI (Daphne for Channels later, Gunicorn for prod)
+# -----------------------------------------------------------------------------
+daphne>=4.1,<5.0                    # ASGI server — supports WebSockets
+channels>=4.1,<5.0                  # WebSocket framework (Phase 8 chat)
+
+# -----------------------------------------------------------------------------
+# Production utilities
+# -----------------------------------------------------------------------------
+whitenoise>=6.7,<7.0                # Static file serving without nginx
+gunicorn>=23.0,<24.0                # WSGI server for non-WebSocket traffic
+
+# =============================================================================
+# DEV / TEST DEPENDENCIES — pulled in via requirements-dev.in
+# Do NOT add test/lint tools here. Production image must NOT include them.
+# =============================================================================

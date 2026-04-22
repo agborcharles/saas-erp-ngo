@@ -1,0 +1,227 @@
+# =============================================================================
+# SaaS ERP Platform — .gitignore
+# Covers: Django/Python, Next.js, React Native (Expo), Windows, VS Code
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# SECRETS — never commit, under any circumstance
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+credentials.json
+service-account*.json
+google-credentials*.json
+firebase-adminsdk*.json
+
+# -----------------------------------------------------------------------------
+# Python / Django
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+static_collected/
+
+# Django migrations — keep migration FILES, ignore __pycache__ inside them
+backend/**/migrations/__pycache__/
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.tox/
+.nox/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# mypy / ruff / type checkers
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+.dmypy.json
+dmypy.json
+
+# -----------------------------------------------------------------------------
+# Node.js / Next.js
+# -----------------------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Build output
+.turbo/
+
+# pnpm
+.pnpm-store/
+
+# npm / yarn / pnpm logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# -----------------------------------------------------------------------------
+# React Native / Expo
+# -----------------------------------------------------------------------------
+.expo/
+.expo-shared/
+dist/
+web-build/
+
+# Native builds
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/ios/build/
+mobile/ios/Pods/
+mobile/ios/*.xcworkspace
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+*.orig.*
+*.hprof
+
+# Metro bundler
+.metro-health-check*
+
+# -----------------------------------------------------------------------------
+# Testing artifacts
+# -----------------------------------------------------------------------------
+playwright-report/
+test-results/
+.playwright/
+/playwright/.cache/
+
+# -----------------------------------------------------------------------------
+# IDEs & Editors
+# -----------------------------------------------------------------------------
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# JetBrains
+*.iml
+*.ipr
+*.iws
+
+# -----------------------------------------------------------------------------
+# Windows-specific
+# -----------------------------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# -----------------------------------------------------------------------------
+# macOS (in case you ever switch machines)
+# -----------------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# -----------------------------------------------------------------------------
+# Docker
+# -----------------------------------------------------------------------------
+docker-compose.override.yml
+
+# -----------------------------------------------------------------------------
+# Terraform / Infrastructure (for later phases)
+# -----------------------------------------------------------------------------
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# -----------------------------------------------------------------------------
+# Misc
+# -----------------------------------------------------------------------------
+*.bak
+*.tmp
+*.temp
+.cache/
+.parcel-cache/
+
+# -----------------------------------------------------------------------------
+# Project-specific ignores (add as needed)
+# -----------------------------------------------------------------------------
+# Uploaded user files during local dev
+uploads/
+local-uploads/
+
+# Generated PDFs from WeasyPrint during testing
+generated-pdfs/
+
+# Seed data backups
+*.sql.gz
+*.dump
